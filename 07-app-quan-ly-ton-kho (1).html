@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Quản Lý Tồn Kho Mini</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;--card:#fff;--text:#172033;--muted:#667085;--line:#e7eaf0;
+      --primary:#2563eb;--primary-dark:#1d4ed8;--green:#16a34a;--green-bg:#dcfce7;
+      --red:#dc2626;--red-bg:#fee2e2;--orange:#f59e0b;--orange-bg:#fef3c7;
+      --purple:#7c3aed;--purple-bg:#ede9fe;--blue-bg:#dbeafe;
+      --shadow:0 12px 35px rgba(15,23,42,.08);--radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:radial-gradient(circle at top left,#dbeafe 0,transparent 35%),radial-gradient(circle at top right,#dcfce7 0,transparent 32%),var(--bg);color:var(--text)}
+    .app{width:min(1180px,94%);margin:0 auto;padding:24px 0 50px}
+    .hero{background:linear-gradient(135deg,#1d4ed8,#2563eb,#0f766e);color:white;border-radius:28px;padding:30px;margin-bottom:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .hero:after{content:"";width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.12);position:absolute;right:-80px;top:-90px}
+    .hero h1{margin:0 0 10px;font-size:clamp(26px,4vw,42px);line-height:1.15}
+    .hero p{margin:0;max-width:820px;line-height:1.65;color:rgba(255,255,255,.9);font-size:16px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+    .stat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+    .stat-card .label{color:var(--muted);font-size:14px;margin-bottom:8px}
+    .stat-card .value{font-size:30px;font-weight:800;word-break:break-word}
+    .layout{display:grid;grid-template-columns:390px 1fr;gap:20px;align-items:start}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .panel h2{margin:0 0 16px;font-size:20px}
+    .form-group{margin-bottom:14px}
+    label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+    input,select,textarea{width:100%;border:1px solid #d7dce5;border-radius:12px;padding:12px 13px;font-size:15px;outline:none;background:white;color:var(--text);transition:.2s}
+    textarea{min-height:86px;resize:vertical;line-height:1.45}
+    input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+    .btn-row,.backup-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{border:none;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+    button:hover{transform:translateY(-1px);filter:brightness(.98)}
+    .btn-primary{background:var(--primary);color:white}.btn-primary:hover{background:var(--primary-dark)}
+    .btn-light{background:#eef2ff;color:#1d4ed8}.btn-green{background:var(--green-bg);color:var(--green)}
+    .btn-danger{background:var(--red-bg);color:var(--red)}.btn-purple{background:var(--purple-bg);color:var(--purple)}
+    .notice{display:none;margin-top:12px;padding:12px;border-radius:12px;font-size:14px;font-weight:700}
+    .notice.show{display:block}.notice.success{background:var(--green-bg);color:var(--green)}.notice.error{background:var(--red-bg);color:var(--red)}
+    .toolbar{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+    .list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 8px 24px rgba(15,23,42,.06);transition:.2s}
+    .card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,23,42,.1)}
+    .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+    .card-title{font-size:18px;font-weight:800;line-height:1.35}.card-sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .badge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.red{color:var(--red);background:var(--red-bg)}.badge.orange{color:#b45309;background:var(--orange-bg)}
+    .badge.green{color:var(--green);background:var(--green-bg)}.badge.purple{color:var(--purple);background:var(--purple-bg)}
+    .badge.blue{color:#1d4ed8;background:var(--blue-bg)}
+    .meta{display:grid;gap:8px;color:var(--muted);font-size:14px;margin-bottom:12px}.meta strong{color:var(--text)}
+    .note{background:#f8fafc;border:1px dashed #d6dce8;color:#475467;border-radius:12px;padding:10px;font-size:14px;line-height:1.45;margin-bottom:12px;white-space:pre-wrap}
+    .progress-wrap{height:9px;border-radius:999px;background:#edf1f7;overflow:hidden;margin:10px 0 12px}
+    .progress{height:100%;width:0%;background:var(--primary);border-radius:999px}
+    .card-actions{display:flex;gap:8px;flex-wrap:wrap}.card-actions button{padding:9px 10px;font-size:13px}
+    .empty{padding:30px;text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:var(--radius);color:var(--muted);grid-column:1/-1}
+    .hidden-file{display:none}.footer-note{margin-top:18px;color:var(--muted);line-height:1.6;font-size:14px}
+    @media(max-width:980px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.app{width:94%;padding-top:16px}.hero{padding:22px;border-radius:22px}.stats,.toolbar,.list{grid-template-columns:1fr}.stat-card .value{font-size:28px}.card-top{flex-direction:column}button{width:100%}.card-actions button{width:auto;flex:1}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>📦 App quản lý tồn kho mini</h1>
+      <p>Theo dõi hàng tồn, giá nhập, giá bán, cảnh báo sắp hết hàng và nhận diện hàng chậm bán. Phù hợp cho cửa hàng đèn và thiết bị điện.</p>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="layout">
+      <aside class="panel">
+        <h2 id="formTitle">➕ Thêm mới</h2>
+        <form id="mainForm">
+          <input type="hidden" id="editingId" />
+          <div id="dynamicFields"></div>
+          <div class="btn-row">
+            <button class="btn-primary" type="submit" id="submitBtn">💾 Lưu</button>
+            <button class="btn-light" type="button" id="resetBtn">🔄 Làm mới</button>
+          </div>
+          <div class="notice" id="formNotice"></div>
+        </form>
+      </aside>
+
+      <section class="panel">
+        <h2>📋 Danh sách</h2>
+        <div class="toolbar">
+          <input id="searchInput" type="text" placeholder="🔍 Tìm kiếm..." />
+          <select id="filterOne"></select>
+          <select id="filterTwo"></select>
+          <select id="sortSelect"></select>
+        </div>
+        <div class="backup-row">
+          <button class="btn-purple" type="button" id="exportBtn">⬇️ Xuất JSON</button>
+          <button class="btn-light" type="button" id="importBtn">⬆️ Nhập JSON</button>
+          <input class="hidden-file" id="importFile" type="file" accept=".json,application/json" />
+        </div>
+        <div class="list" id="itemList"></div>
+        <div class="footer-note">💡 <strong>Lưu ý:</strong> Dữ liệu được lưu bằng <strong>localStorage</strong> trên Chrome của máy hiện tại. Anh nên xuất JSON định kỳ để sao lưu.</div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG = {"type": "inventory", "title": "App Quản Lý Tồn Kho Mini", "heroTitle": "📦 App quản lý tồn kho mini", "description": "Theo dõi hàng tồn, giá nhập, giá bán, cảnh báo sắp hết hàng và nhận diện hàng chậm bán. Phù hợp cho cửa hàng đèn và thiết bị điện.", "storageKey": "app_inventory_mini_v1", "filePrefix": "app-quan-ly-ton-kho", "icon": "📦", "titleKey": "product", "cardSub": "Theo dõi tồn kho và lãi gộp", "searchKeys": ["product", "group", "note", "saleStatus"], "fields": [{"key": "product", "label": "Tên sản phẩm", "type": "text", "required": true, "placeholder": "Ví dụ: Đèn LED âm trần KingLED 8W"}, {"key": "group", "label": "Nhóm hàng", "type": "select", "required": true, "options": [{"value": "đèn LED", "label": "💡 Đèn LED"}, {"value": "đèn trang trí", "label": "✨ Đèn trang trí"}, {"value": "công tắc ổ cắm", "label": "🔌 Công tắc ổ cắm"}, {"value": "attomat", "label": "⚡ Attomat"}, {"value": "dây điện", "label": "🧵 Dây điện"}, {"value": "ống nước", "label": "🚰 Ống nước"}, {"value": "khác", "label": "📦 Khác"}]}, {"key": "stock", "label": "Số lượng tồn", "type": "number", "required": true, "min": 0, "default": 0}, {"key": "minStock", "label": "Tồn tối thiểu", "type": "number", "required": true, "min": 0, "default": 5}, {"key": "cost", "label": "Giá nhập", "type": "number", "required": true, "min": 0}, {"key": "price", "label": "Giá bán", "type": "number", "required": true, "min": 0}, {"key": "saleStatus", "label": "Tình trạng bán", "type": "select", "required": true, "options": [{"value": "bán tốt", "label": "✅ Bán tốt"}, {"value": "bình thường", "label": "📊 Bình thường"}, {"value": "chậm bán", "label": "⚠️ Chậm bán"}]}, {"key": "note", "label": "Ghi chú", "type": "textarea", "placeholder": "Ghi vị trí kệ, nhà cung cấp hoặc chiến lược xử lý"}], "filterOne": {"key": "group", "label": "Tất cả nhóm hàng", "options": [{"value": "đèn LED", "label": "Đèn LED"}, {"value": "đèn trang trí", "label": "Đèn trang trí"}, {"value": "công tắc ổ cắm", "label": "Công tắc ổ cắm"}, {"value": "attomat", "label": "Attomat"}, {"value": "dây điện", "label": "Dây điện"}, {"value": "ống nước", "label": "Ống nước"}, {"value": "khác", "label": "Khác"}]}, "filterTwo": {"key": "status", "label": "Tất cả trạng thái", "options": [{"value": "low", "label": "Sắp hết hàng"}, {"value": "slow", "label": "Chậm bán"}, {"value": "normal", "label": "Đủ hàng"}]}, "sorts": [{"value": "stockLow", "label": "Tồn thấp trước"}, {"value": "newest", "label": "Mới nhất trước"}, {"value": "name", "label": "Theo tên A-Z"}], "samples": [{"product": "Đèn LED âm trần KingLED 8W 4000K", "group": "đèn LED", "stock": 35, "minStock": 10, "cost": 85000, "price": 125000, "saleStatus": "bán tốt", "note": "Mẫu phổ thông, nên duy trì tồn ổn định."}, {"product": "Đèn chùm pha lê phòng khách", "group": "đèn trang trí", "stock": 2, "minStock": 2, "cost": 1800000, "price": 2800000, "saleStatus": "chậm bán", "note": "Cần chụp ảnh đẹp và đẩy nội dung Facebook."}, {"product": "Công tắc Schneider AvatarOn", "group": "công tắc ổ cắm", "stock": 8, "minStock": 12, "cost": 68000, "price": 95000, "saleStatus": "bình thường", "note": "Đang dưới mức tồn tối thiểu, cần cân nhắc nhập thêm."}]};
+    const STORAGE_KEY = CONFIG.storageKey;
+
+    const mainForm = document.getElementById("mainForm");
+    const dynamicFields = document.getElementById("dynamicFields");
+    const editingIdInput = document.getElementById("editingId");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const formNotice = document.getElementById("formNotice");
+    const statsEl = document.getElementById("stats");
+    const searchInput = document.getElementById("searchInput");
+    const filterOne = document.getElementById("filterOne");
+    const filterTwo = document.getElementById("filterTwo");
+    const sortSelect = document.getElementById("sortSelect");
+    const itemList = document.getElementById("itemList");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFile = document.getElementById("importFile");
+
+    let items = [];
+
+    function createId(){
+      if(typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+      return "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function todayDate(){
+      const n = new Date();
+      return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+
+    function toISO(d){
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function dateBefore(days){
+      const d = todayDate();
+      d.setDate(d.getDate() - days);
+      return toISO(d);
+    }
+
+    function dateAfter(days){
+      const d = todayDate();
+      d.setDate(d.getDate() + days);
+      return toISO(d);
+    }
+
+    function parseDate(s){
+      const p = String(s || toISO(todayDate())).split("-").map(Number);
+      return new Date(p[0], p[1]-1, p[2]);
+    }
+
+    function diffDays(from, to){
+      return Math.round((parseDate(to) - parseDate(from))/(24*60*60*1000));
+    }
+
+    function addDays(dateStr, days){
+      const d = parseDate(dateStr);
+      d.setDate(d.getDate() + Number(days || 0));
+      return toISO(d);
+    }
+
+    function fmtDate(s){
+      if(!s) return "";
+      return parseDate(s).toLocaleDateString("vi-VN");
+    }
+
+    function money(n){
+      return new Intl.NumberFormat("vi-VN").format(Number(n || 0)) + "đ";
+    }
+
+    function escapeHTML(text){
+      return String(text ?? "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function showNotice(msg, type="success"){
+      formNotice.textContent = msg;
+      formNotice.className = `notice show ${type}`;
+      setTimeout(()=>formNotice.className="notice",2500);
+    }
+
+    function prepareSamples(){
+      return CONFIG.samples.map(x => ({...x, id: createId(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()}));
+    }
+
+    function load(){
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if(!saved){
+        items = prepareSamples();
+        save();
+        return;
+      }
+      try{ items = JSON.parse(saved); }
+      catch(e){ items = prepareSamples(); save(); }
+    }
+
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function renderFields(){
+      dynamicFields.innerHTML = CONFIG.fields.map(field => {
+        const required = field.required ? "*" : "";
+        const label = `<label for="${field.key}">${field.label} ${required}</label>`;
+
+        if(field.type === "textarea"){
+          return `<div class="form-group">${label}<textarea id="${field.key}" placeholder="${field.placeholder || ""}"></textarea></div>`;
+        }
+
+        if(field.type === "select"){
+          const opts = (field.options || []).map(o => `<option value="${escapeHTML(o.value)}">${escapeHTML(o.label)}</option>`).join("");
+          return `<div class="form-group">${label}<select id="${field.key}"><option value="">-- Chọn --</option>${opts}</select></div>`;
+        }
+
+        if(field.type === "checkbox"){
+          return `<div class="form-group"><label><input id="${field.key}" type="checkbox" style="width:auto;margin-right:8px" /> ${field.label}</label></div>`;
+        }
+
+        return `<div class="form-group">${label}<input id="${field.key}" type="${field.type}" min="${field.min ?? ""}" max="${field.max ?? ""}" placeholder="${field.placeholder || ""}" /></div>`;
+      }).join("");
+    }
+
+    function fieldEl(key){ return document.getElementById(key); }
+
+    function resetForm(){
+      mainForm.reset();
+      editingIdInput.value = "";
+      formTitle.textContent = "➕ Thêm mới";
+      submitBtn.textContent = "💾 Lưu";
+      CONFIG.fields.forEach(f => {
+        const el = fieldEl(f.key);
+        if(!el) return;
+        let val = f.default ?? "";
+        if(val === "__today__") val = toISO(todayDate());
+        if(val === "__dateAfter7__") val = dateAfter(7);
+        if(f.type === "checkbox") el.checked = Boolean(val);
+        else el.value = val;
+      });
+    }
+
+    function getFormData(){
+      const obj = {};
+      for(const f of CONFIG.fields){
+        const el = fieldEl(f.key);
+        let value = f.type === "checkbox" ? el.checked : el.value.trim();
+
+        if(f.required && (value === "" || value === false)){
+          showNotice("⚠️ Anh cần nhập đủ các trường có dấu *.", "error");
+          return null;
+        }
+        if(f.type === "number") value = Number(value || 0);
+        obj[f.key] = value;
+      }
+      return obj;
+    }
+
+    mainForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const data = getFormData();
+      if(!data) return;
+
+      const editingId = editingIdInput.value;
+      if(editingId){
+        items = items.map(item => item.id === editingId ? {...item, ...data, updatedAt:new Date().toISOString()} : item);
+        showNotice("✅ Đã cập nhật thành công.");
+      }else{
+        items.push({...data, id:createId(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()});
+        showNotice("✅ Đã thêm mới thành công.");
+      }
+      save();
+      resetForm();
+      render();
+    });
+
+    resetBtn.addEventListener("click", resetForm);
+
+    function editItem(id){
+      const item = items.find(x => x.id === id);
+      if(!item) return;
+      editingIdInput.value = item.id;
+      CONFIG.fields.forEach(f => {
+        const el = fieldEl(f.key);
+        if(!el) return;
+        if(f.type === "checkbox") el.checked = Boolean(item[f.key]);
+        else el.value = item[f.key] ?? "";
+      });
+      formTitle.textContent = "✏️ Sửa dữ liệu";
+      submitBtn.textContent = "✅ Cập nhật";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function deleteItem(id){
+      const item = items.find(x => x.id === id);
+      if(!item) return;
+      if(!confirm(`Anh có chắc muốn xóa "${item[CONFIG.titleKey] || "mục này"}" không?`)) return;
+      items = items.filter(x => x.id !== id);
+      save();
+      render();
+    }
+
+    function toggleDone(id){
+      items = items.map(item => item.id === id ? {...item, done: !item.done, updatedAt:new Date().toISOString()} : item);
+      save(); render();
+    }
+
+    function markCycleDone(id){
+      items = items.map(item => item.id === id ? {...item, lastDate: toISO(todayDate()), updatedAt:new Date().toISOString()} : item);
+      save(); render();
+    }
+
+    function copyQuote(id){
+      const item = items.find(x => x.id === id);
+      if(!item) return;
+      const subtotal = Number(item.quantity || 0) * Number(item.unitPrice || 0);
+      const discount = subtotal * Number(item.discount || 0) / 100;
+      const total = subtotal - discount;
+      const text =
+`BÁO GIÁ SẢN PHẨM
+Khách hàng: ${item.customer}
+Sản phẩm: ${item.product}
+Số lượng: ${item.quantity}
+Đơn giá: ${money(item.unitPrice)}
+Chiết khấu: ${item.discount || 0}%
+Thành tiền: ${money(total)}
+Ghi chú: ${item.note || "Không có"}`;
+      navigator.clipboard?.writeText(text);
+      alert("Đã copy nội dung báo giá. Anh có thể dán vào Zalo/Facebook.");
+    }
+
+    function setupFilters(){
+      filterOne.innerHTML = `<option value="all">${CONFIG.filterOne.label}</option>` + CONFIG.filterOne.options.map(o=>`<option value="${o.value}">${o.label}</option>`).join("");
+      filterTwo.innerHTML = `<option value="all">${CONFIG.filterTwo.label}</option>` + CONFIG.filterTwo.options.map(o=>`<option value="${o.value}">${o.label}</option>`).join("");
+      sortSelect.innerHTML = CONFIG.sorts.map(o=>`<option value="${o.value}">${o.label}</option>`).join("");
+    }
+
+    function getMeta(item){
+      const type = CONFIG.type;
+
+      if(type === "cycle"){
+        const nextDate = addDays(item.lastDate, item.cycleDays);
+        const left = diffDays(toISO(todayDate()), nextDate);
+        let status="safe", statusText="Còn xa hạn", badge="green";
+        if(left < 0){status="overdue"; statusText=`Quá hạn ${Math.abs(left)} ngày`; badge="red";}
+        else if(left === 0){status="today"; statusText="Đến hạn hôm nay"; badge="orange";}
+        else if(left <= Number(item.alertBefore)){status="upcoming"; statusText=`Sắp đến hạn: còn ${left} ngày`; badge="purple";}
+        else {statusText=`Còn ${left} ngày`;}
+        return {status,statusText,badge,nextDate,left};
+      }
+
+      if(type === "expense"){
+        const amount = Number(item.amount || 0);
+        const status = item.type;
+        const badge = item.type === "thu" ? "green" : "red";
+        return {status,statusText:item.type === "thu" ? "Khoản thu" : "Khoản chi",badge, amount};
+      }
+
+      if(type === "todo"){
+        const today = toISO(todayDate());
+        let status = item.done ? "done" : "pending";
+        let badge = item.done ? "green" : "blue";
+        let statusText = item.done ? "Đã xong" : "Đang làm";
+        if(!item.done && item.dueDate && item.dueDate < today){status="overdue"; badge="red"; statusText="Quá hạn";}
+        if(!item.done && item.dueDate === today){status="today"; badge="orange"; statusText="Đến hạn hôm nay";}
+        return {status,statusText,badge};
+      }
+
+      if(type === "note"){
+        const status = item.pinned ? "pinned" : "normal";
+        return {status,statusText:item.pinned ? "Đã ghim" : "Ghi chú",badge:item.pinned ? "purple" : "blue"};
+      }
+
+      if(type === "crm"){
+        const today = toISO(todayDate());
+        let badge = "blue", statusText = item.status;
+        if(item.status === "nóng"){badge="red"; statusText="Khách nóng";}
+        if(item.status === "đã chốt"){badge="green"; statusText="Đã chốt";}
+        if(item.nextFollowDate && item.nextFollowDate <= today && item.status !== "đã chốt"){badge="orange"; statusText="Cần chăm sóc";}
+        return {status:item.status,statusText,badge};
+      }
+
+      if(type === "quote"){
+        const subtotal = Number(item.quantity || 0) * Number(item.unitPrice || 0);
+        const discountMoney = subtotal * Number(item.discount || 0) / 100;
+        const total = subtotal - discountMoney;
+        return {status:"quote",statusText:money(total),badge:"green",subtotal,discountMoney,total};
+      }
+
+      if(type === "inventory"){
+        let status = "normal", badge = "green", statusText = "Đủ hàng";
+        if(Number(item.stock || 0) <= Number(item.minStock || 0)){status="low"; badge="red"; statusText="Sắp hết hàng";}
+        if(item.saleStatus === "chậm bán"){status="slow"; badge="orange"; statusText="Chậm bán";}
+        return {status,statusText,badge,value:Number(item.stock||0)*Number(item.cost||0),gross:(Number(item.price||0)-Number(item.cost||0))*Number(item.stock||0)};
+      }
+
+      return {status:"normal",statusText:"Bình thường",badge:"blue"};
+    }
+
+    function getStats(){
+      const type = CONFIG.type;
+      if(type === "cycle"){
+        const all = items.map(getMeta);
+        return [
+          ["📌 Tổng lịch", items.length],
+          ["🔴 Quá hạn", all.filter(x=>x.status==="overdue").length],
+          ["🟠 Hôm nay", all.filter(x=>x.status==="today").length],
+          ["🟣 Sắp đến hạn", all.filter(x=>x.status==="upcoming").length]
+        ];
+      }
+      if(type === "expense"){
+        const income = items.filter(x=>x.type==="thu").reduce((s,x)=>s+Number(x.amount||0),0);
+        const expense = items.filter(x=>x.type==="chi").reduce((s,x)=>s+Number(x.amount||0),0);
+        const thisMonth = toISO(todayDate()).slice(0,7);
+        const monthExpense = items.filter(x=>x.type==="chi" && String(x.date).slice(0,7)===thisMonth).reduce((s,x)=>s+Number(x.amount||0),0);
+        return [["💰 Tổng thu", money(income)],["💸 Tổng chi", money(expense)],["📊 Số dư", money(income-expense)],["📅 Chi tháng này", money(monthExpense)]];
+      }
+      if(type === "todo"){
+        const metas = items.map(getMeta);
+        return [["📌 Tổng việc",items.length],["✅ Đã xong",items.filter(x=>x.done).length],["⏳ Chưa xong",items.filter(x=>!x.done).length],["🔴 Quá hạn",metas.filter(x=>x.status==="overdue").length]];
+      }
+      if(type === "note"){
+        return [["📝 Tổng ghi chú",items.length],["📌 Đã ghim",items.filter(x=>x.pinned).length],["🏷️ Chủ đề",new Set(items.map(x=>x.tag)).size],["📅 Hôm nay",items.filter(x=>x.date===toISO(todayDate())).length]];
+      }
+      if(type === "crm"){
+        const needFollow = items.filter(x=>x.nextFollowDate && x.nextFollowDate <= toISO(todayDate()) && x.status !== "đã chốt").length;
+        return [["👥 Tổng khách",items.length],["🔥 Khách nóng",items.filter(x=>x.status==="nóng").length],["✅ Đã chốt",items.filter(x=>x.status==="đã chốt").length],["📞 Cần chăm sóc",needFollow]];
+      }
+      if(type === "quote"){
+        const total = items.reduce((s,x)=>s+getMeta(x).total,0);
+        return [["🧾 Tổng báo giá",items.length],["💰 Tổng giá trị",money(total)],["👤 Khách hàng",new Set(items.map(x=>x.customer)).size],["📦 Sản phẩm",new Set(items.map(x=>x.product)).size]];
+      }
+      if(type === "inventory"){
+        const metas = items.map(getMeta);
+        return [["📦 Mã hàng",items.length],["💰 Giá trị tồn",money(metas.reduce((s,x)=>s+x.value,0))],["📈 Lãi gộp tiềm năng",money(metas.reduce((s,x)=>s+x.gross,0))],["⚠️ Cần xử lý",metas.filter(x=>x.status==="low" || x.status==="slow").length]];
+      }
+      return [];
+    }
+
+    function renderStats(){
+      statsEl.innerHTML = getStats().map(([label,value])=>`<div class="stat-card"><div class="label">${label}</div><div class="value">${value}</div></div>`).join("");
+    }
+
+    function includesSearch(item, keyword){
+      if(!keyword) return true;
+      return CONFIG.searchKeys.some(k => String(item[k] ?? "").toLowerCase().includes(keyword));
+    }
+
+    function getFilteredItems(){
+      const keyword = searchInput.value.trim().toLowerCase();
+      const f1 = filterOne.value;
+      const f2 = filterTwo.value;
+      let arr = items.map(x=>({...x, meta:getMeta(x)}));
+
+      arr = arr.filter(item => {
+        const okSearch = includesSearch(item, keyword);
+        const ok1 = f1 === "all" || String(item[CONFIG.filterOne.key]) === f1 || String(item.meta.status) === f1;
+        const ok2 = f2 === "all" || String(item[CONFIG.filterTwo.key]) === f2 || String(item.meta.status) === f2;
+        return okSearch && ok1 && ok2;
+      });
+
+      const sort = sortSelect.value;
+      if(sort === "newest") arr.sort((a,b)=>String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)));
+      if(sort === "oldest") arr.sort((a,b)=>String(a.date || a.createdAt).localeCompare(String(b.date || b.createdAt)));
+      if(sort === "name") arr.sort((a,b)=>String(a[CONFIG.titleKey]).localeCompare(String(b[CONFIG.titleKey]),"vi"));
+      if(sort === "urgent") arr.sort((a,b)=>(a.meta.left ?? 9999)-(b.meta.left ?? 9999));
+      if(sort === "amountHigh") arr.sort((a,b)=>Number(b.amount||b.meta.total||0)-Number(a.amount||a.meta.total||0));
+      if(sort === "stockLow") arr.sort((a,b)=>Number(a.stock||0)-Number(b.stock||0));
+      return arr;
+    }
+
+    function cardHtml(item){
+      const m = item.meta;
+      const type = CONFIG.type;
+
+      let meta = "";
+      let note = item.note ? `<div class="note">📝 ${escapeHTML(item.note)}</div>` : "";
+      let actions = `<button class="btn-light" onclick="editItem('${item.id}')">✏️ Sửa</button><button class="btn-danger" onclick="deleteItem('${item.id}')">🗑️ Xóa</button>`;
+
+      if(type === "cycle"){
+        meta = `<div>📂 Nhóm: <strong>${escapeHTML(item.group)}</strong></div><div>🕒 Đã làm gần nhất: <strong>${fmtDate(item.lastDate)}</strong></div><div>📅 Đến hạn tiếp theo: <strong>${fmtDate(m.nextDate)}</strong></div><div>🔁 Chu kỳ: <strong>${item.cycleDays} ngày</strong> · 🔔 Báo trước: <strong>${item.alertBefore} ngày</strong></div>`;
+        actions = `<button class="btn-green" onclick="markCycleDone('${item.id}')">✅ Đã làm hôm nay</button>` + actions;
+      }
+
+      if(type === "expense"){
+        meta = `<div>📅 Ngày: <strong>${fmtDate(item.date)}</strong></div><div>📂 Nhóm: <strong>${escapeHTML(item.category)}</strong></div><div>💰 Số tiền: <strong>${money(item.amount)}</strong></div>`;
+      }
+
+      if(type === "todo"){
+        meta = `<div>📂 Nhóm: <strong>${escapeHTML(item.category)}</strong></div><div>⭐ Ưu tiên: <strong>${escapeHTML(item.priority)}</strong></div><div>📅 Hạn: <strong>${item.dueDate ? fmtDate(item.dueDate) : "Không có"}</strong></div>`;
+        actions = `<button class="${item.done ? "btn-light" : "btn-green"}" onclick="toggleDone('${item.id}')">${item.done ? "↩️ Bỏ hoàn thành" : "✅ Hoàn thành"}</button>` + actions;
+      }
+
+      if(type === "note"){
+        meta = `<div>🏷️ Thẻ: <strong>${escapeHTML(item.tag)}</strong></div><div>📅 Ngày: <strong>${fmtDate(item.date)}</strong></div>`;
+        note = `<div class="note">${escapeHTML(item.content)}</div>`;
+      }
+
+      if(type === "crm"){
+        meta = `<div>📞 SĐT: <strong>${escapeHTML(item.phone)}</strong></div><div>📦 Nhu cầu: <strong>${escapeHTML(item.need)}</strong></div><div>📅 Chăm sóc tiếp: <strong>${item.nextFollowDate ? fmtDate(item.nextFollowDate) : "Chưa có"}</strong></div><div>📣 Nguồn: <strong>${escapeHTML(item.source)}</strong></div>`;
+      }
+
+      if(type === "quote"){
+        meta = `<div>👤 Khách: <strong>${escapeHTML(item.customer)}</strong></div><div>📦 Sản phẩm: <strong>${escapeHTML(item.product)}</strong></div><div>🔢 SL: <strong>${item.quantity}</strong> · Đơn giá: <strong>${money(item.unitPrice)}</strong></div><div>🎁 Chiết khấu: <strong>${item.discount || 0}%</strong> · Thành tiền: <strong>${money(m.total)}</strong></div>`;
+        actions = `<button class="btn-green" onclick="copyQuote('${item.id}')">📋 Copy báo giá</button>` + actions;
+      }
+
+      if(type === "inventory"){
+        meta = `<div>📂 Nhóm: <strong>${escapeHTML(item.group)}</strong></div><div>📦 Tồn kho: <strong>${item.stock}</strong> · Tối thiểu: <strong>${item.minStock}</strong></div><div>💵 Giá nhập: <strong>${money(item.cost)}</strong> · Giá bán: <strong>${money(item.price)}</strong></div><div>📈 Lãi gộp/món: <strong>${money(Number(item.price||0)-Number(item.cost||0))}</strong></div>`;
+      }
+
+      return `<article class="card">
+        <div class="card-top">
+          <div><div class="card-title">${CONFIG.icon || "📌"} ${escapeHTML(item[CONFIG.titleKey])}</div><div class="card-sub">${escapeHTML(CONFIG.cardSub || "")}</div></div>
+          <span class="badge ${m.badge}">${escapeHTML(m.statusText)}</span>
+        </div>
+        <div class="meta">${meta}</div>
+        ${note}
+        <div class="card-actions">${actions}</div>
+      </article>`;
+    }
+
+    function renderList(){
+      const arr = getFilteredItems();
+      if(arr.length === 0){
+        itemList.innerHTML = `<div class="empty"><h3>Không có dữ liệu phù hợp</h3><p>Anh hãy thêm mới hoặc thay đổi điều kiện tìm kiếm/lọc.</p></div>`;
+        return;
+      }
+      itemList.innerHTML = arr.map(cardHtml).join("");
+    }
+
+    function render(){
+      renderStats();
+      renderList();
+    }
+
+    exportBtn.addEventListener("click", () => {
+      const data = {appName: CONFIG.title, version:"1.0", exportedAt:new Date().toISOString(), items};
+      const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = CONFIG.filePrefix + "-sao-luu-" + toISO(todayDate()) + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener("click", () => importFile.click());
+
+    importFile.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try{
+          const data = JSON.parse(ev.target.result);
+          const imported = Array.isArray(data) ? data : data.items;
+          if(!Array.isArray(imported)){ alert("File JSON không đúng định dạng."); return; }
+          if(!confirm("Nhập dữ liệu sẽ thay thế toàn bộ dữ liệu hiện tại. Anh có chắc muốn tiếp tục không?")) return;
+          items = imported.map(x => ({...x, id:x.id || createId(), updatedAt:new Date().toISOString()}));
+          save(); render(); alert("Đã nhập dữ liệu thành công.");
+        }catch(err){ alert("Không đọc được file JSON. Anh hãy kiểm tra lại file."); }
+        importFile.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    searchInput.addEventListener("input", render);
+    filterOne.addEventListener("change", render);
+    filterTwo.addEventListener("change", render);
+    sortSelect.addEventListener("change", render);
+
+    renderFields();
+    setupFilters();
+    load();
+    resetForm();
+    render();
+  </script>
+</body>
+</html>
